@@ -16,7 +16,7 @@ A release is marked latest, the one Foundry offers as an update, unless a higher
 2. Its summary (the last lines it prints) goes into a comment on the release's test checklist issue.
 3. The checklist items no test proves, listed atop that issue, don't hold the release back: the table tests them on the published version, and the issue stays open until they are ticked.
 
-Before that, a PR rewrites the summary of the welcome message, which the GM reads in the chat when the world runs a new version: a handful of the changes that matter at the table, since the previous release candidate for a candidate, since the previous final version for a final version. Each change is a line of `public/templates/chat/alpha-notice.hbs`, tagged FIX, FEATURE or STYLING and linked to its PR, and a key under `Genesys.AlphaNotice` in every language file. The last line links to the version's GitHub Release, for every change.
+Before that, a PR rewrites the summary of the welcome message, which the GM reads in the chat when the world runs a new version: a handful of the changes that matter at the table, since the previous release candidate for a candidate, since the previous final version for a final version. Each change is a line of `public/templates/chat/alpha-notice.hbs`, tagged FIX, FEATURE or STYLING and linked to its PR, and a key under `Genesys.AlphaNotice` in every language file, `yaml/lang/*.yml`. The last line links to the version's GitHub Release, for every change. The template's first line, `{{!-- Summarizes <version> (…) --}}`, names the version the release PR will get: `build/welcomeMessage.test.ts` fails while `yaml/system.yml`'s version is later, so the release PR's checks stay red until this PR is merged.
 
 ## Release notes
 
