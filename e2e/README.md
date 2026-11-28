@@ -84,6 +84,8 @@ SHOWCASE_OUT=/tmp/showcase pnpm e2e e2e/showcase/readme.ts
 
 It writes the PNGs to `SHOWCASE_OUT`, never to `screenshots/`: look at each one before copying it there. The portraits it uploads are public domain or CC0 images from Wikimedia Commons, credited in [`showcase/portraits/CREDITS.md`](showcase/portraits/CREDITS.md); a new one gets its line there.
 
+[`showcase/rollCard.ts`](showcase/rollCard.ts) rolls a check of every die type from the Dice Roller, on fixed faces of one symbol and of two, and saves its chat card as `roll-card-light.png` and `roll-card-dark.png`, to look at the dice and the summary after a change to their styles: `SHOWCASE_OUT=/tmp/showcase pnpm e2e e2e/showcase/rollCard.ts`. The `diceCardGeometry` part of `dicePrompt` measures the same card: each face's ink centred on its die's within 1 px and 1.5 px or more inside it, the summary's rows evenly spaced, in both interfaces.
+
 ## Writing a scenario
 
 A scenario is a TypeScript file exporting `run`, `isolated = true` when it must not share its world, `needsCanvas = true` when it uses tokens on the canvas ([Canvas](#canvas)), and `routePrefix` when an isolated scenario's Foundry serves the world under a path, as behind a reverse proxy (`'e2e'` serves it at `/e2e/`, through the `routePrefix` of its data dir's `Config/options.json`).
