@@ -19,6 +19,7 @@
 		"lint": "eslint --max-warnings=0 src build e2e *.config.ts",
 		"knip": "knip",
 		"check": "node build/check.ts",
+		"prepare": "git config core.hooksPath .githooks",
 		"checklist": "node build/checklist.ts",
 		"i18n": "node build/checkI18n.ts",
 		"format": "prettier --write src/ types/ build/ \"e2e/**/*.ts\" yaml/ *.config.ts",

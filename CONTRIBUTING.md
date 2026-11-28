@@ -66,6 +66,8 @@ pnpm test
 pnpm build
 ```
 
+`pnpm check` runs them all, and `pnpm install` sets up a pre-push hook that runs it (`git push --no-verify` skips it).
+
 ## Pull requests
 - Branch from `main`, and name the branch `type/<issue>-slug`, such as `fix/58-roll-turn-events`. Foundry v12 and v13 are no longer supported: their last releases, 0.4.0 and 0.7.0, take no more fixes.
 - One issue, one branch, one pull request.
