@@ -13,6 +13,7 @@ import { type Baseline, baselineFile, baselineSteps, cacheable, mergeBaseline, p
 import { claim, claimPorts } from './claims.ts';
 import { envFile, type FoundryInstall, readConfig } from './config.ts';
 import { assembleLog, planSlices, type Slice } from './pool.ts';
+import { estimateLine, poolTime, progressLine } from './progress.ts';
 import { runScenario, type ScenarioModule } from './scenario.ts';
 import { type FoundryServer, launchFoundry, prepareDataDir } from './server.ts';
 import { staleMessage } from './stale.ts';
@@ -138,14 +139,35 @@ const queue = planSlices(
 );
 const sliceLogs = new Map<string, { slice: Slice; log: StepLog }[]>();
 
+// What the pool has left, for the progress lines: the slices each scenario has yet to finish, the slice each launch runs.
+const slicesLeft = new Map<string, number>();
+for (const { runId } of queue) slicesLeft.set(runId, (slicesLeft.get(runId) ?? 0) + 1);
+const running = new Map<number, { slice: Slice; since: number }>();
+const launchCount = Math.min(config.launches, queue.length);
+const estimate = poolTime(queue, launchCount);
+console.log(estimateLine(estimate));
+
 const browser = await chromium.launch({
 	executablePath: config.chromium,
 	args: config.angle ? [`--use-angle=${config.angle}`] : [],
 });
 const started = Date.now();
+// A line a minute: often enough to tell how far a long run is, rarely enough to leave the steps readable.
+const progress = setInterval(() => {
+	const now = Date.now();
+	const busy = [...running.values()].map(({ slice, since }) => Math.max(0, slice.ms - (now - since)));
+	const line = progressLine({
+		done: [...slicesLeft.values()].filter((left) => left === 0).length,
+		total: slicesLeft.size,
+		elapsed: now - started,
+		left: estimate > 0 ? poolTime(queue, launchCount, busy) : undefined,
+	});
+	console.log(line);
+}, 60_000);
 try {
-	await Promise.all(Array.from({ length: Math.min(config.launches, queue.length) }, (_, index) => runLaunch(index)));
+	await Promise.all(Array.from({ length: launchCount }, (_, index) => runLaunch(index)));
 } finally {
+	clearInterval(progress);
 	await browser.close();
 }
 const wallTime = Date.now() - started;
@@ -234,6 +256,7 @@ async function runLaunch(index: number) {
 		for (let slice = nextSlice(world?.run); slice; slice = nextSlice(world?.run)) {
 			const { install, build, run, scenario, parts } = plannedRun(slice.runId);
 			const label = scenarioLabel(run, scenario);
+			running.set(index, { slice, since: Date.now() });
 			if (world?.run !== run || scenario.isolated) await close();
 			let log: StepLog;
 			try {
@@ -261,6 +284,8 @@ async function runLaunch(index: number) {
 				log = { parts: [], ran: [], steps: [step] };
 			}
 			sliceLogs.set(slice.runId, [...(sliceLogs.get(slice.runId) ?? []), { slice, log }]);
+			running.delete(index);
+			slicesLeft.set(slice.runId, (slicesLeft.get(slice.runId) ?? 1) - 1);
 			if (scenario.isolated || stopped(log.steps)) await close();
 		}
 	} finally {
