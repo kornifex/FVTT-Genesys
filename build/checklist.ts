@@ -19,8 +19,14 @@ const USAGE = `Usage:
   pnpm checklist <issue> tick "<text>" [--note "<text>"]
   pnpm checklist --help`;
 
+// The repo is a fork of Mezryss/FVTT-Genesys: without `-R`, `gh` may pick the upstream remote and miss the issue.
+// package.json's `repository` is the repo's own URL, `https://github.com/<owner>/<repo>`.
+const REPO = new URL(
+	(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { repository: string }).repository,
+).pathname.slice(1);
+
 function gh(args: string[], input?: string): string {
-	return execFileSync('gh', args, { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'inherit'] });
+	return execFileSync('gh', [...args, '-R', REPO], { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'inherit'] });
 }
 
 function view(issue: string): Issue {
