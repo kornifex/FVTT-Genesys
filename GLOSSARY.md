@@ -263,3 +263,35 @@ _Avoid_: Theme, skin
 **Theme**:
 Foundry's light or dark theme, which each user chooses for themselves, for the applications and for the interface apart, or for one sheet. The dark Theme darkens the paper and lightens the ink of the Palette, in each Style; the published colors such as blue and gold, and the dice, keep theirs. Unlike a Style, chosen by the GM for the whole table, two users at one table may see different Themes.
 _Avoid_: color scheme, mode, Style
+
+## French terms
+
+`yaml/lang/fr.yml` names the game's notions with the French edition's terms, as the table's GM reads them, not with a translation of the English word. The ones that recur in labels, notices and issues:
+
+| English | French | _Avoid_ |
+| --- | --- | --- |
+| Attachment | Amélioration | Accessoire |
+| Hard Points | Points d'emplacement | Points de montage |
+| Quality | Attribut (d'objet) | |
+| Gear | Équipement | |
+| Equipped, Carried, Dropped | Équipé, Porté, Stocké/abandonné | Transporté |
+| Wearable Gear's field, its worn encumbrance | S'équipe, Encombrement équipé | Se porte, Encombrement porté |
+| Container | Conteneur | |
+| Spell, Additional Effect | Sort, Effet supplémentaire | |
+| Spell actions: Attack, Augment, Barrier, Conjure, Curse, Dispel, Heal, Utility, Custom | Attaque, Augmentation, Barrière, Invocation, Malédiction, Annulation, Guérison, Utilitaire, Personnalisée | Amélioration for Augment, Dissipation, Soin |
+| Ability (a special ability) | Aptitude spéciale | |
+| Talent tier, rank, Up to Rank | Catégorie, Rang, Jusqu'au rang | |
+| Critical Injury | Blessure critique | |
+| Wounds, Strain, Soak, Defense | Blessures, Stress, Encaissement, Défense | |
+| Brawn, Agility, Intellect, Cunning, Willpower, Presence | Vigueur, Agilité, Intelligence, Ruse, Volonté, Présence | |
+| Boost, Ability, Proficiency dice | Dé de fortune, d'aptitude, de maîtrise | |
+| Setback, Difficulty, Challenge dice | Dé d'infortune, de difficulté, de défi | |
+| Success, Failure, Advantage, Threat, Triumph, Despair | Succès, Échec, Avantage, Menace, Triomphe, Désastre | |
+| Simple, Easy, Average, Hard, Daunting, Formidable | Simple, Facile, Moyen, Difficile, Intimidant, Exceptionnel | Formidable |
+| Story Points: the players', the GM's | Points de Destin, Points de Fatalité | |
+| Aim, Guarded Stance, In Cover, Prone | Viser, Posture défensive, Abrité, À terre | Position défensive, À couvert |
+| Dice Prompt | Réserve de dés | |
+| Minion, Rival, Nemesis | Sbire, Rival, Némésis | |
+| Silhouette, Handling, Hull Trauma, System Strain, Crew | Gabarit, Maniabilité, Dégâts de la coque, Stress mécanique, Équipage | |
+
+A notion missing from this table takes its term from `fr.yml`; one `fr.yml` lacks too is asked of the GM in the issue or the PR.

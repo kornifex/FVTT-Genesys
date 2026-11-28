@@ -79,7 +79,7 @@ Every sheet and prompt follows these, from the front-end overhaul (#534, whose C
 - Every user-visible string goes through a localization key, in code and in templates.
 - Keys are written as literals, so a search finds them. A dynamic key comes from a typed table that lists its values.
 - `yaml/lang/en.yml` is the reference. `fr` is completed in the same PR; `es` when you can.
-- `fr` uses the French edition's game terms, not a translation of the English word: the Formidable difficulty is « Exceptionnel ». When unsure, ask rather than translate.
+- `fr` uses the French edition's game terms, not a translation of the English word: the Formidable difficulty is « Exceptionnel », an attachment an « Amélioration ». Before writing a French label or notice, look its notions up in `GLOSSARY.md`'s French terms. When unsure, ask rather than translate.
 
 ## Logs and errors
 
