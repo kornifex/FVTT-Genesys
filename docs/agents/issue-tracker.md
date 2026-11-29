@@ -20,7 +20,9 @@ The repository is still a GitHub fork of Mezryss/FVTT-Genesys (it stays in the f
 
 Third parties open issues through the forms in `.github/ISSUE_TEMPLATE/` (blank issues are disabled in the web UI): a bug report or a feature request, which applies its category label (`bug` or `enhancement`) and `needs-triage`. They may be written in French.
 
-Every open issue has a milestone: the release it ships in, or, while it is in triage (`needs-triage`, `needs-info`), the one it would most likely ship in, moved when it slips. An issue closed as not planned loses its milestone (see the slices left to the table, #677).
+A reply to a reporter or a tester answers in the issue's language, thanks them for what they reported or tested, and stays warm, also when it asks for more or declines: they test on their free time.
+
+Every open issue has a milestone: the release it ships in, or, while it is in triage (`needs-triage`, `needs-info`), the one it would most likely ship in, moved when it slips. An issue closed as done keeps the milestone of the release that ships it: one without a milestone gets it before it is closed. An issue closed as not planned loses its milestone (see the slices left to the table, #677).
 
 ## Project board
 
