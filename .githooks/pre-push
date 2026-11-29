@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs every check of the CI workflow before a push, as docs/agents/code-style.md asks. `pnpm install` points git at
+# this folder (package.json's `prepare`); `git push --no-verify` skips it.
+exec pnpm check
