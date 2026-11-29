@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.0.1](https://github.com/kornifex/FVTT-Genesys/compare/v1.0.0...v1.0.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* pass the fork's repository to gh in pnpm checklist ([#997](https://github.com/kornifex/FVTT-Genesys/issues/997)) ([f44fdcd](https://github.com/kornifex/FVTT-Genesys/commit/f44fdcd20ec25887aafe3d4e9e27409172096799))
+
+
+### Documentation
+
+* add 1.0.0's changes to the README's What's new since the fork ([#990](https://github.com/kornifex/FVTT-Genesys/issues/990)) ([414e2c7](https://github.com/kornifex/FVTT-Genesys/commit/414e2c7e1590c4effbedd2d4cb3e41a105a6f2bf))
+* map the repo for agents, list the French terms, and set the tone and milestones of issue replies ([#996](https://github.com/kornifex/FVTT-Genesys/issues/996)) ([3b24598](https://github.com/kornifex/FVTT-Genesys/commit/3b245984e62cc40b8b09238d6ddb98c46e2b050e))
+* summarize the fork's technical changes in the README's Under the hood ([#994](https://github.com/kornifex/FVTT-Genesys/issues/994)) ([3883be5](https://github.com/kornifex/FVTT-Genesys/commit/3883be5864443098b9cc5ff599842a954a58d12f))
+
+
+### Build System
+
+* run pnpm check in a pre-push hook that pnpm install sets up ([#998](https://github.com/kornifex/FVTT-Genesys/issues/998)) ([75a92a5](https://github.com/kornifex/FVTT-Genesys/commit/75a92a570696cedc7b4fbdca8cd1aca28759bfd0))
+
+
+### Continuous Integration
+
+* remove release-as now that 1.0.0 is out ([#991](https://github.com/kornifex/FVTT-Genesys/issues/991)) ([f8f15d0](https://github.com/kornifex/FVTT-Genesys/commit/f8f15d0daf7e52076d6b260dd861584445cc9ed4))
+
+
+### Tests
+
+* print an e2e run's estimated time, then its progress every minute ([#999](https://github.com/kornifex/FVTT-Genesys/issues/999)) ([753f85a](https://github.com/kornifex/FVTT-Genesys/commit/753f85a0019d14e88af6105f9b1db169ae9e8b4c))
+
 ## [1.0.0](https://github.com/kornifex/FVTT-Genesys/compare/v1.0.0-rc.2...v1.0.0) (2026-11-27)
 
 
