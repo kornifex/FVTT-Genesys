@@ -4,8 +4,11 @@
  */
 import type { DicePromptContext } from './shared.ts';
 
-/** How a die's face sits on it, in px: where the face's ink centre lies from the die's, and its least gap to the die's edge. */
-type FaceFit = { die: string; face: string; dx: number; dy: number; gap: number };
+/**
+ * How a die's face sits on it, in px: where the face's ink centre lies from the die's, its least gap to the die's edge,
+ * and the optical lift `rolls.scss` gives a lone Advantage or Threat on top of the lift every face gets.
+ */
+type FaceFit = { die: string; face: string; dx: number; dy: number; gap: number; opticalLift: number };
 
 /** The rows of a summary table, in px: the gap from each row's baseline to the dashes, and from them to the next row's capitals. */
 type SummaryRows = { label: string; pitch: number | null; above: number | null; below: number | null }[];
@@ -78,9 +81,10 @@ export async function diceCardGeometryPart(ctx: DicePromptContext) {
 	for (const scheme of ['light', 'dark'] as const) {
 		const { faces, summary } = geometry[scheme];
 		const off = (fit: FaceFit) => `${fit.die} ${fit.face}`;
+		// A lone Advantage or Threat looks low when its ink is centred: it sits its optical lift higher, set by eye.
 		e2e.expect(
-			`DG3 ${scheme}: each face's ink is centred on its die's, within 1 px`,
-			faces.filter((fit) => Math.abs(fit.dx) > 1 || Math.abs(fit.dy) > 1).map(off),
+			`DG3 ${scheme}: each face's ink is centred on its die's, a lone Advantage or Threat its optical lift higher, within 1 px`,
+			faces.filter((fit) => Math.abs(fit.dx) > 1 || Math.abs(fit.dy + fit.opticalLift) > 1).map(off),
 			[],
 		);
 		// The die's 1 px outline straddles its edge: a gap of 1.5 px leaves a pixel of the die's own color around the face.
@@ -215,6 +219,9 @@ async function measureCard(id: string): Promise<CardGeometry> {
 		const faceInk = inkMask(drawn(faceElement), frame);
 		const [dieCentre, faceCentre] = [centre(dieInk), centre(faceInk)];
 		const distance = insideDistance(dieInk);
+		// The custom property holds the value as written, in em of the face's own font size.
+		const faceStyle = getComputedStyle(faceElement);
+		const opticalLift = parseFloat(faceStyle.getPropertyValue('--optical-lift')) * parseFloat(faceStyle.fontSize);
 		let gap = Infinity;
 		faceInk.mask.forEach((inked, index) => {
 			if (inked) gap = Math.min(gap, distance[index] / scale);
@@ -225,6 +232,7 @@ async function measureCard(id: string): Promise<CardGeometry> {
 			dx: round(faceCentre!.x - dieCentre!.x),
 			dy: round(faceCentre!.y - dieCentre!.y),
 			gap: round(gap),
+			opticalLift: round(opticalLift),
 		});
 	}
 
