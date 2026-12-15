@@ -160,5 +160,42 @@ export async function repeatableEffectsPart(ctx: DicePromptContext) {
 			impossibleRangeOff: 'Difficulty: Impossible',
 		},
 	);
+
+	// #1003: the Veil at Formidable with Range 4 times, lowered by hand by two, as Signature Spell (Improved) does (RoT
+	// p. 91), lets Range be added twice more.
+	await opened(gm, click(gm, { actor: 'Illusionist' }, '.tab-magic .spell .name button|E2E Veil'));
+	await step('Range', 1);
+	await step('Range', 1);
+	const rangeAtFour = (await step('Range', 1)).difficulty;
+	const lowered = await gm.evaluate(() => window.dicePromptE2E.setPromptDifficulty([3]));
+	const loweredRange = (await gm.evaluate(() => window.dicePromptE2E.promptSpellEffects())).effects[0];
+	await step('Range', 1);
+	const rangeAtSix = await step('Range', 1);
+	await gm.evaluate(() => window.dicePromptE2E.closePrompts());
+	e2e.expect(
+		'#1003 S2 an Easy Veil with Range 4 times, Formidable, lowered by hand to Hard, lets Range go up to 6, back to Formidable',
+		{
+			rangeAtFour,
+			lowered: lowered.difficulty.label,
+			loweredRange,
+			rangeAtSix: { range: rangeAtSix.effects[0], difficulty: rangeAtSix.difficulty },
+		},
+		{
+			rangeAtFour: 'Difficulty: Formidable',
+			lowered: 'Difficulty: Hard',
+			loweredRange: { name: 'Range', adds: '+D', count: 4, max: 6, canIncrease: true, why: '' },
+			rangeAtSix: {
+				range: {
+					name: 'Range',
+					adds: '+D',
+					count: 6,
+					max: 6,
+					canIncrease: false,
+					why: 'Would take the difficulty beyond Formidable.',
+				},
+				difficulty: 'Difficulty: Formidable',
+			},
+		},
+	);
 	await e2e.step('repeatableEffects end');
 }

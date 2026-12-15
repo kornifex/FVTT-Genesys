@@ -81,13 +81,21 @@ export function addedDifficulty(effects: readonly CastEffect[], counts: EffectCo
 
 /**
  * The most times the caster may add an Additional Effect, given what the others add: as many as keep the spell's
- * difficulty and its effects' within Formidable, and once at most for an effect that can't be added more than once (CRB
- * p. 215). It is never below the effect's count, so an effect added can always be taken off. The difficulty the roller
- * changes by hand doesn't count, as the free effects of an implement (CRB pp. 218–219) are taken off it.
+ * difficulty and its effects' within Formidable once the roller's reduction applies, and once at most for an effect that
+ * can't be added more than once (CRB p. 215). A reduction, such as Signature Spell (RoT p. 89) or an implement's free
+ * effect (CRB pp. 218–219), frees as much room; a raise, or an Impossible task, takes none. It is never below the
+ * effect's count, so an effect added can always be taken off.
  */
-export function maxEffectCount(spellDifficulty: number, effects: readonly CastEffect[], counts: EffectCounts, effect: CastEffect) {
+export function maxEffectCount(
+	spellDifficulty: number,
+	effects: readonly CastEffect[],
+	counts: EffectCounts,
+	change: RollerChange,
+	effect: CastEffect,
+) {
 	const count = countOf(counts, effect);
-	const room = FORMIDABLE - spellDifficulty - addedDifficulty(effects, counts);
+	const reduction = change === 'impossible' ? 0 : Math.max(0, -change);
+	const room = FORMIDABLE - spellDifficulty - addedDifficulty(effects, counts) + reduction;
 	const fitting = count + Math.max(0, Math.floor(room / effect.difficulty));
 	return Math.max(count, effect.repeatable ? fitting : Math.min(fitting, 1));
 }
@@ -124,7 +132,9 @@ export function spellCheckLevel(spellDifficulty: number, effects: readonly CastE
 export function initialEffectCounts(spellDifficulty: number, effects: readonly CastEffect[]) {
 	return effects.reduce<EffectCounts>(
 		(counts, effect) =>
-			effect.startsChecked && maxEffectCount(spellDifficulty, effects, counts, effect) >= 1 ? { ...counts, [effect.id]: 1 } : counts,
+			effect.startsChecked && maxEffectCount(spellDifficulty, effects, counts, 0, effect) >= 1
+				? { ...counts, [effect.id]: 1 }
+				: counts,
 		{},
 	);
 }
