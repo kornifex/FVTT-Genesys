@@ -40,10 +40,10 @@ The triage labels above stay the source of truth for triage, since skills read l
 
 Move the issue yourself when you triage it (→ Ready), create its branch (→ In progress) and open its pull request (→ In review):
 
-1. Find the issue's item id: `gh project item-list 2 --owner kornifex --limit 200 --format json --jq '.items[] | select(.content.number == <n>) | .id'`.
+1. Get the issue's item id: `gh project item-add 2 --owner kornifex --url <issue-url> --format json --jq .id`. It returns the item already on the board, or adds the issue when it is missing. Don't search `gh project item-list` for it: the board keeps its closed items, past any `--limit` that suits a listing, so a recent issue comes out missing.
 2. Set its Status: `gh project item-edit --project-id PVT_kwHOAAbqX84BqD1q --id <item-id> --field-id PVTSSF_lAHOAAbqX84BqD1qzhocm6w --single-select-option-id <option-id>`, with the option id of the target Status: Backlog `f75ad846`, Ready `61e4505c`, In progress `47fc9ee4`, In review `df73e18b`, Done `98236657`.
 
-An issue missing from the board is added with `gh project item-add 2 --owner kornifex --url <issue-url>`. These commands need the `project` scope on the `gh` token (`gh auth refresh -h github.com -s project`).
+These commands need the `project` scope on the `gh` token (`gh auth refresh -h github.com -s project`).
 
 ## Pull requests as a triage surface
 
