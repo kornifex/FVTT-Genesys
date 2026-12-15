@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.0.1](https://github.com/kornifex/FVTT-Genesys/compare/v1.0.0...v1.0.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **i18n:** summarize 1.0.1's changes since 1.0.0 in the welcome message ([#1011](https://github.com/kornifex/FVTT-Genesys/issues/1011)) ([22c2c7d](https://github.com/kornifex/FVTT-Genesys/commit/22c2c7d12a49c7cd85dd2b97c6124b2b7afee867))
+* **item:** count the roller's reductions in a spell's Formidable cap on Additional Effects ([#1009](https://github.com/kornifex/FVTT-Genesys/issues/1009)) ([4da0862](https://github.com/kornifex/FVTT-Genesys/commit/4da08624aa4cfd7d49645c63062f2c34579961e6))
+* pass the fork's repository to gh in pnpm checklist ([#997](https://github.com/kornifex/FVTT-Genesys/issues/997)) ([f44fdcd](https://github.com/kornifex/FVTT-Genesys/commit/f44fdcd20ec25887aafe3d4e9e27409172096799))
+
+
+### Documentation
+
+* add 1.0.0's changes to the README's What's new since the fork ([#990](https://github.com/kornifex/FVTT-Genesys/issues/990)) ([414e2c7](https://github.com/kornifex/FVTT-Genesys/commit/414e2c7e1590c4effbedd2d4cb3e41a105a6f2bf))
+* get a board item's id from item-add, which no listing limit cuts off ([#1004](https://github.com/kornifex/FVTT-Genesys/issues/1004)) ([b3e995b](https://github.com/kornifex/FVTT-Genesys/commit/b3e995b1c5010c34d9c50bb0538bf4436f62e5b4))
+* map the repo for agents, list the French terms, and set the tone and milestones of issue replies ([#996](https://github.com/kornifex/FVTT-Genesys/issues/996)) ([3b24598](https://github.com/kornifex/FVTT-Genesys/commit/3b245984e62cc40b8b09238d6ddb98c46e2b050e))
+* summarize the fork's technical changes in the README's Under the hood ([#994](https://github.com/kornifex/FVTT-Genesys/issues/994)) ([3883be5](https://github.com/kornifex/FVTT-Genesys/commit/3883be5864443098b9cc5ff599842a954a58d12f))
+
+
+### Build System
+
+* run pnpm check in a pre-push hook that pnpm install sets up ([#998](https://github.com/kornifex/FVTT-Genesys/issues/998)) ([75a92a5](https://github.com/kornifex/FVTT-Genesys/commit/75a92a570696cedc7b4fbdca8cd1aca28759bfd0))
+
+
+### Continuous Integration
+
+* remove release-as now that 1.0.0 is out ([#991](https://github.com/kornifex/FVTT-Genesys/issues/991)) ([f8f15d0](https://github.com/kornifex/FVTT-Genesys/commit/f8f15d0daf7e52076d6b260dd861584445cc9ed4))
+
+
+### Tests
+
+* fail while the welcome message summarizes a version older than the manifest's ([#1000](https://github.com/kornifex/FVTT-Genesys/issues/1000)) ([ad2eb4f](https://github.com/kornifex/FVTT-Genesys/commit/ad2eb4f721d0f1217c88354389030fbfec17bbac))
+* measure a check card's dice faces and summary rows, and capture the card in both interfaces ([#1001](https://github.com/kornifex/FVTT-Genesys/issues/1001)) ([fc273c2](https://github.com/kornifex/FVTT-Genesys/commit/fc273c2b01aaac6c9b4285ee2ceac0b1955a196c))
+* print an e2e run's estimated time, then its progress every minute ([#999](https://github.com/kornifex/FVTT-Genesys/issues/999)) ([753f85a](https://github.com/kornifex/FVTT-Genesys/commit/753f85a0019d14e88af6105f9b1db169ae9e8b4c))
+
 ## [1.0.0](https://github.com/kornifex/FVTT-Genesys/compare/v1.0.0-rc.2...v1.0.0) (2026-11-27)
 
 
