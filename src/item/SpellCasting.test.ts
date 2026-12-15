@@ -159,6 +159,14 @@ describe('spellCheckLevel', () => {
 		expect(spellCheckLevel(AVERAGE, CURSE_EFFECTS, { enervate: 0, target: 0 }, change)).toBe(EASY);
 	});
 
+	it('caps at Formidable after a reduction, not before: Easy with Range five times, lowered by one, is Formidable (CRB p. 215)', () => {
+		expect(spellCheckLevel(EASY, [RANGE], { range: 5 }, -1)).toBe(FORMIDABLE);
+	});
+
+	it('reads back the reduction from a Formidable set by hand for effects worth more than Formidable', () => {
+		expect(rollerChange(FORMIDABLE, EASY, [RANGE], { range: 5 })).toBe(-1);
+	});
+
 	it('never goes below Simple', () => {
 		expect(spellCheckLevel(EASY, CURSE_EFFECTS, {}, -3)).toBe(0);
 	});
@@ -180,8 +188,9 @@ describe('castingDifficulty', () => {
 		expect(castingDifficulty(AVERAGE, CURSE_EFFECTS, { enervate: 1, target: 1 })).toBe(5);
 	});
 
-	it('never goes beyond Formidable, even for a spell edited past it (CRB p. 215)', () => {
-		expect(castingDifficulty(4, CURSE_EFFECTS, { enervate: 1, target: 1 })).toBe(5);
+	it('goes beyond Formidable for a spell edited past it, which the check level caps once the roller’s change applies (CRB p. 215)', () => {
+		expect(castingDifficulty(4, CURSE_EFFECTS, { enervate: 1, target: 1 })).toBe(7);
+		expect(spellCheckLevel(4, CURSE_EFFECTS, { enervate: 1, target: 1 }, 0)).toBe(FORMIDABLE);
 	});
 });
 

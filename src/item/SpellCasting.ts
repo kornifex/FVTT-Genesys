@@ -1,7 +1,7 @@
 /**
  * @file Casting a spell (CRB pp. 210–215): the magic skill it is cast with, the Additional Effects the caster adds, some
- * more than once, and the difficulty they add, never beyond Formidable, the qualities they give, the strain casting
- * costs, and the profile of a magic attack.
+ * more than once, and the difficulty they add, never beyond Formidable once reductions apply, the qualities they give,
+ * the strain casting costs, and the profile of a magic attack.
  */
 
 import { ownedSkill, type Skill } from '@/data/Skills';
@@ -106,9 +106,9 @@ export function rollerChange(level: number, spellDifficulty: number, effects: re
 }
 
 /**
- * The difficulty level of a spell's check: its casting difficulty moved by the roller's change, from Simple to Formidable,
- * or Impossible whatever effects are added. Derived from the counts alone, so adding and taking off effects in any
- * order lands on the same level.
+ * The difficulty level of a spell's check: its casting difficulty moved by the roller's change, then kept from Simple to
+ * Formidable, so a reduction counts before the cap (CRB p. 215); or Impossible whatever effects are added. Derived from
+ * the counts alone, so adding and taking off effects in any order lands on the same level.
  */
 export function spellCheckLevel(spellDifficulty: number, effects: readonly CastEffect[], counts: EffectCounts, change: RollerChange) {
 	if (change === 'impossible') {
@@ -130,11 +130,12 @@ export function initialEffectCounts(spellDifficulty: number, effects: readonly C
 }
 
 /**
- * The difficulty level of a spell cast with Additional Effects added: its own, raised by theirs, never beyond
- * Formidable.
+ * The difficulty a spell cast with Additional Effects added reaches before any reduction: its own, raised by theirs. It
+ * may go beyond Formidable, as the cap applies after reductions (CRB p. 215): {@link spellCheckLevel} gives the level
+ * rolled.
  */
 export function castingDifficulty(spellDifficulty: number, effects: readonly CastEffect[], counts: EffectCounts) {
-	return Math.min(spellDifficulty + addedDifficulty(effects, counts), FORMIDABLE);
+	return spellDifficulty + addedDifficulty(effects, counts);
 }
 
 /**
