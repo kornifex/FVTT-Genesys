@@ -136,13 +136,14 @@ const canRoll = computed(() => canRollWithSpends(spends.value, impossible.value)
 const effectCounts = ref<EffectCounts>(context.value.roll.type === RollType.Spell ? { ...context.value.roll.effectCounts } : {});
 const spellEffects = spell?.system.additionalEffects ?? [];
 // How far the roller's clicks on the difficulty dice moved a spell's difficulty from what the spell and its effects
-// give; adding or taking off an effect leaves it alone. It starts at what the received difficulty holds beyond them.
-let spellRollerChange: RollerChange = spell
-	? rollerChange(received.difficulty.level, spell.system.difficulty, spellEffects, effectCounts.value)
-	: 0;
+// give; adding or taking off an effect leaves it alone. It starts at what the received difficulty holds beyond them. A
+// reduction frees room for more effects, so the template reads it.
+const spellRollerChange = ref<RollerChange>(
+	spell ? rollerChange(received.difficulty.level, spell.system.difficulty, spellEffects, effectCounts.value) : 0,
+);
 const countOf = (effect: ContainedAdditionalEffect) => effectCounts.value[effect.id] ?? 0;
 const maxCount = (effect: ContainedAdditionalEffect) =>
-	spell ? maxEffectCount(spell.system.difficulty, spellEffects, effectCounts.value, effect) : 0;
+	spell ? maxEffectCount(spell.system.difficulty, spellEffects, effectCounts.value, spellRollerChange.value, effect) : 0;
 // Formidable stops an effect being added: a checkbox that can't be checked, or a count that can't go up.
 const beyondFormidable = (effect: ContainedAdditionalEffect) =>
 	effect.repeatable ? countOf(effect) >= maxCount(effect) : maxCount(effect) === 0;
@@ -451,7 +452,7 @@ function skillLabel(skill: { name: string; system: { characteristic: Characteris
 function onDifficultyDieClick(die: number) {
 	difficulty.value = withLevel(difficulty.value, clickedLevel(difficulty.value.level, die));
 	if (spell) {
-		spellRollerChange = rollerChange(difficulty.value.level, spell.system.difficulty, spellEffects, effectCounts.value);
+		spellRollerChange.value = rollerChange(difficulty.value.level, spell.system.difficulty, spellEffects, effectCounts.value);
 	}
 	buildDicePool();
 }
@@ -465,7 +466,10 @@ function setEffectCount(effect: ContainedAdditionalEffect, count: number) {
 	effectCounts.value = { ...effectCounts.value, [effect.id]: target };
 	// Only a spell's check has Additional Effects to add.
 	const spellDifficulty = spell!.system.difficulty;
-	difficulty.value = withLevel(difficulty.value, spellCheckLevel(spellDifficulty, spellEffects, effectCounts.value, spellRollerChange));
+	difficulty.value = withLevel(
+		difficulty.value,
+		spellCheckLevel(spellDifficulty, spellEffects, effectCounts.value, spellRollerChange.value),
+	);
 	buildDicePool();
 }
 

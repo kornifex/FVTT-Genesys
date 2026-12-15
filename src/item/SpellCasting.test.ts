@@ -92,37 +92,53 @@ describe('initialEffectCounts', () => {
 
 describe('maxEffectCount', () => {
 	it('lets an effect be added once up to Formidable (CRB p. 215)', () => {
-		expect(maxEffectCount(AVERAGE, CURSE_EFFECTS, { enervate: 1 }, ADDITIONAL_TARGET)).toBe(1);
+		expect(maxEffectCount(AVERAGE, CURSE_EFFECTS, { enervate: 1 }, 0, ADDITIONAL_TARGET)).toBe(1);
 	});
 
 	it('refuses an effect that would take the difficulty beyond Formidable (CRB p. 215)', () => {
-		expect(maxEffectCount(3, CURSE_EFFECTS, { enervate: 1 }, ADDITIONAL_TARGET)).toBe(0);
+		expect(maxEffectCount(3, CURSE_EFFECTS, { enervate: 1 }, 0, ADDITIONAL_TARGET)).toBe(0);
 	});
 
 	it('keeps an effect added, so that it can always be taken off', () => {
-		expect(maxEffectCount(5, CURSE_EFFECTS, { target: 1 }, ADDITIONAL_TARGET)).toBe(1);
+		expect(maxEffectCount(5, CURSE_EFFECTS, { target: 1 }, 0, ADDITIONAL_TARGET)).toBe(1);
 	});
 
 	it('adds Range to an Easy spell four times, up to Formidable, and no further (CRB p. 215)', () => {
-		expect(maxEffectCount(EASY, [RANGE], {}, RANGE)).toBe(4);
-		expect(maxEffectCount(EASY, [RANGE], { range: 4 }, RANGE)).toBe(4);
+		expect(maxEffectCount(EASY, [RANGE], {}, 0, RANGE)).toBe(4);
+		expect(maxEffectCount(EASY, [RANGE], { range: 4 }, 0, RANGE)).toBe(4);
 		expect(castingDifficulty(EASY, [RANGE], { range: 4 })).toBe(5);
 	});
 
 	it('shrinks the count of Range by what another effect adds, and gives it back once that effect is taken off', () => {
 		const effects = [RANGE, ADDITIONAL_TARGET];
-		expect(maxEffectCount(EASY, effects, { range: 1, target: 1 }, RANGE)).toBe(2);
-		expect(maxEffectCount(EASY, effects, { range: 1 }, RANGE)).toBe(4);
+		expect(maxEffectCount(EASY, effects, { range: 1, target: 1 }, 0, RANGE)).toBe(2);
+		expect(maxEffectCount(EASY, effects, { range: 1 }, 0, RANGE)).toBe(4);
 	});
 
 	it('leaves the room another effect needs as Range is lowered', () => {
 		const effects = [RANGE, ADDITIONAL_TARGET];
-		expect(maxEffectCount(EASY, effects, { range: 3 }, ADDITIONAL_TARGET)).toBe(0);
-		expect(maxEffectCount(EASY, effects, { range: 2 }, ADDITIONAL_TARGET)).toBe(1);
+		expect(maxEffectCount(EASY, effects, { range: 3 }, 0, ADDITIONAL_TARGET)).toBe(0);
+		expect(maxEffectCount(EASY, effects, { range: 2 }, 0, ADDITIONAL_TARGET)).toBe(1);
 	});
 
 	it('adds an effect with no room left under Formidable not even once, from a spell edited past it', () => {
-		expect(maxEffectCount(6, [RANGE], {}, RANGE)).toBe(0);
+		expect(maxEffectCount(6, [RANGE], {}, 0, RANGE)).toBe(0);
+	});
+
+	it('frees room for one more die once the roller lowers a Formidable Curse by one, as Signature Spell does (CRB p. 215, RoT p. 89)', () => {
+		const effects = [...CURSE_EFFECTS, RANGE];
+		expect(maxEffectCount(AVERAGE, effects, { enervate: 1, target: 1 }, 0, RANGE)).toBe(0);
+		expect(maxEffectCount(AVERAGE, effects, { enervate: 1, target: 1 }, -1, RANGE)).toBe(1);
+	});
+
+	it('adds Range twice to an Easy spell made Formidable by two +2 effects, once the roller lowers it by two, as Signature Spell (Improved) does (RoT p. 91)', () => {
+		const effects = [ADDITIONAL_TARGET, { ...ADDITIONAL_TARGET, id: 'target-2' }, RANGE];
+		expect(maxEffectCount(EASY, effects, { target: 1, 'target-2': 1 }, -2, RANGE)).toBe(2);
+	});
+
+	it('takes no room for a difficulty raised by hand, nor for an Impossible task', () => {
+		expect(maxEffectCount(EASY, [RANGE], {}, 1, RANGE)).toBe(4);
+		expect(maxEffectCount(EASY, [RANGE], {}, 'impossible', RANGE)).toBe(4);
 	});
 });
 
@@ -159,6 +175,14 @@ describe('spellCheckLevel', () => {
 		expect(spellCheckLevel(AVERAGE, CURSE_EFFECTS, { enervate: 0, target: 0 }, change)).toBe(EASY);
 	});
 
+	it('caps at Formidable after a reduction, not before: Easy with Range five times, lowered by one, is Formidable (CRB p. 215)', () => {
+		expect(spellCheckLevel(EASY, [RANGE], { range: 5 }, -1)).toBe(FORMIDABLE);
+	});
+
+	it('reads back the reduction from a Formidable set by hand for effects worth more than Formidable', () => {
+		expect(rollerChange(FORMIDABLE, EASY, [RANGE], { range: 5 })).toBe(-1);
+	});
+
 	it('never goes below Simple', () => {
 		expect(spellCheckLevel(EASY, CURSE_EFFECTS, {}, -3)).toBe(0);
 	});
@@ -180,8 +204,9 @@ describe('castingDifficulty', () => {
 		expect(castingDifficulty(AVERAGE, CURSE_EFFECTS, { enervate: 1, target: 1 })).toBe(5);
 	});
 
-	it('never goes beyond Formidable, even for a spell edited past it (CRB p. 215)', () => {
-		expect(castingDifficulty(4, CURSE_EFFECTS, { enervate: 1, target: 1 })).toBe(5);
+	it('goes beyond Formidable for a spell edited past it, which the check level caps once the roller’s change applies (CRB p. 215)', () => {
+		expect(castingDifficulty(4, CURSE_EFFECTS, { enervate: 1, target: 1 })).toBe(7);
+		expect(spellCheckLevel(4, CURSE_EFFECTS, { enervate: 1, target: 1 }, 0)).toBe(FORMIDABLE);
 	});
 });
 

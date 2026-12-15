@@ -1,7 +1,7 @@
 /**
  * @file Casting a spell (CRB pp. 210–215): the magic skill it is cast with, the Additional Effects the caster adds, some
- * more than once, and the difficulty they add, never beyond Formidable, the qualities they give, the strain casting
- * costs, and the profile of a magic attack.
+ * more than once, and the difficulty they add, never beyond Formidable once reductions apply, the qualities they give,
+ * the strain casting costs, and the profile of a magic attack.
  */
 
 import { ownedSkill, type Skill } from '@/data/Skills';
@@ -81,13 +81,21 @@ export function addedDifficulty(effects: readonly CastEffect[], counts: EffectCo
 
 /**
  * The most times the caster may add an Additional Effect, given what the others add: as many as keep the spell's
- * difficulty and its effects' within Formidable, and once at most for an effect that can't be added more than once (CRB
- * p. 215). It is never below the effect's count, so an effect added can always be taken off. The difficulty the roller
- * changes by hand doesn't count, as the free effects of an implement (CRB pp. 218–219) are taken off it.
+ * difficulty and its effects' within Formidable once the roller's reduction applies, and once at most for an effect that
+ * can't be added more than once (CRB p. 215). A reduction, such as Signature Spell (RoT p. 89) or an implement's free
+ * effect (CRB pp. 218–219), frees as much room; a raise, or an Impossible task, takes none. It is never below the
+ * effect's count, so an effect added can always be taken off.
  */
-export function maxEffectCount(spellDifficulty: number, effects: readonly CastEffect[], counts: EffectCounts, effect: CastEffect) {
+export function maxEffectCount(
+	spellDifficulty: number,
+	effects: readonly CastEffect[],
+	counts: EffectCounts,
+	change: RollerChange,
+	effect: CastEffect,
+) {
 	const count = countOf(counts, effect);
-	const room = FORMIDABLE - spellDifficulty - addedDifficulty(effects, counts);
+	const reduction = change === 'impossible' ? 0 : Math.max(0, -change);
+	const room = FORMIDABLE - spellDifficulty - addedDifficulty(effects, counts) + reduction;
 	const fitting = count + Math.max(0, Math.floor(room / effect.difficulty));
 	return Math.max(count, effect.repeatable ? fitting : Math.min(fitting, 1));
 }
@@ -106,9 +114,9 @@ export function rollerChange(level: number, spellDifficulty: number, effects: re
 }
 
 /**
- * The difficulty level of a spell's check: its casting difficulty moved by the roller's change, from Simple to Formidable,
- * or Impossible whatever effects are added. Derived from the counts alone, so adding and taking off effects in any
- * order lands on the same level.
+ * The difficulty level of a spell's check: its casting difficulty moved by the roller's change, then kept from Simple to
+ * Formidable, so a reduction counts before the cap (CRB p. 215); or Impossible whatever effects are added. Derived from
+ * the counts alone, so adding and taking off effects in any order lands on the same level.
  */
 export function spellCheckLevel(spellDifficulty: number, effects: readonly CastEffect[], counts: EffectCounts, change: RollerChange) {
 	if (change === 'impossible') {
@@ -124,17 +132,20 @@ export function spellCheckLevel(spellDifficulty: number, effects: readonly CastE
 export function initialEffectCounts(spellDifficulty: number, effects: readonly CastEffect[]) {
 	return effects.reduce<EffectCounts>(
 		(counts, effect) =>
-			effect.startsChecked && maxEffectCount(spellDifficulty, effects, counts, effect) >= 1 ? { ...counts, [effect.id]: 1 } : counts,
+			effect.startsChecked && maxEffectCount(spellDifficulty, effects, counts, 0, effect) >= 1
+				? { ...counts, [effect.id]: 1 }
+				: counts,
 		{},
 	);
 }
 
 /**
- * The difficulty level of a spell cast with Additional Effects added: its own, raised by theirs, never beyond
- * Formidable.
+ * The difficulty a spell cast with Additional Effects added reaches before any reduction: its own, raised by theirs. It
+ * may go beyond Formidable, as the cap applies after reductions (CRB p. 215): {@link spellCheckLevel} gives the level
+ * rolled.
  */
 export function castingDifficulty(spellDifficulty: number, effects: readonly CastEffect[], counts: EffectCounts) {
-	return Math.min(spellDifficulty + addedDifficulty(effects, counts), FORMIDABLE);
+	return spellDifficulty + addedDifficulty(effects, counts);
 }
 
 /**

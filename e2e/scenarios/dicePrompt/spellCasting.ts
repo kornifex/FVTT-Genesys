@@ -147,6 +147,33 @@ export async function spellCastingPart(ctx: DicePromptContext) {
 		},
 	);
 
+	// #1003: lowering the difficulty by hand, as Signature Spell does (RoT p. 89), frees room under Formidable.
+	await opened(gm, cast('Mage'));
+	const atFormidable = (await check('Additional Target')).effects[2];
+	await gm.evaluate(() => window.dicePromptE2E.setPromptDifficulty([5]));
+	const lowered = await effects();
+	const withRange = (await check('Range')).difficulty;
+	const withoutRange = (await check('Range')).difficulty;
+	await gm.evaluate(() => window.dicePromptE2E.closePrompts());
+	const rangeRow = (enabled: boolean) => ({
+		name: 'Range',
+		adds: '+D',
+		checked: false,
+		disabled: !enabled,
+		why: enabled ? '' : 'Would take the difficulty beyond Formidable.',
+	});
+	e2e.expect(
+		'#1003 S1 a Formidable Curse lowered by hand to Daunting lets Range be checked, which takes it back to Formidable, and unchecked, back to Daunting',
+		{ atFormidable, lowered: lowered.difficulty, range: lowered.effects[2], withRange, withoutRange },
+		{
+			atFormidable: rangeRow(false),
+			lowered: 'Difficulty: Daunting',
+			range: rangeRow(true),
+			withRange: 'Difficulty: Formidable',
+			withoutRange: 'Difficulty: Daunting',
+		},
+	);
+
 	await e2e.step("#843 S6 GM renames Range, in the details of the Mage's Curse on its sheet, Far Range", () =>
 		gm.evaluate(async () => {
 			const curse = game.actors.getName('E2E Mage').items.getName('E2E Curse');
