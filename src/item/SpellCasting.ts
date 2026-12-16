@@ -7,6 +7,7 @@
 import { ownedSkill, type Skill } from '@/data/Skills';
 import type { CheckPurpose } from '@/dice/Check';
 import { FORMIDABLE, IMPOSSIBLE } from '@/dice/Difficulty';
+import { DIE_GLYPHS, removalGlyph } from '@/dice/GenesysPoolModifications';
 import { type ContainedAdditionalEffect, type SpellQuality, spellQualityRating } from '@/item/data/Spells';
 import type { DamageCharacteristic, RangeBand } from '@/item/Weapons';
 import type { AttackProfile } from '@/item/WeaponProfiles';
@@ -107,10 +108,50 @@ export function maxEffectCount(
 export type RollerChange = number | 'impossible';
 
 /**
- * The roller's change that a difficulty level set by hand holds, given the effects added.
+ * The roller's change that a difficulty level set by hand holds, given the effects added and the Difficulty dice the
+ * roller's Pool Modifications remove, which lower the level apart from it.
  */
-export function rollerChange(level: number, spellDifficulty: number, effects: readonly CastEffect[], counts: EffectCounts): RollerChange {
-	return level >= IMPOSSIBLE ? 'impossible' : level - castingDifficulty(spellDifficulty, effects, counts);
+export function rollerChange(
+	level: number,
+	spellDifficulty: number,
+	effects: readonly CastEffect[],
+	counts: EffectCounts,
+	removedDice: number,
+): RollerChange {
+	return level >= IMPOSSIBLE ? 'impossible' : level - castingDifficulty(spellDifficulty, effects, counts) + removedDice;
+}
+
+/**
+ * The glyph of a Pool Modification that removes a Difficulty die.
+ */
+const REMOVED_DIFFICULTY_DIE = removalGlyph(DIE_GLYPHS.Difficulty);
+
+/**
+ * The Difficulty dice the roller's Pool Modifications remove from a spell's check, each row counted as many times as the
+ * roller chose. Signature Spell (RoT p. 89), modelled as a talent's effect, lowers the spell's difficulty this way: the
+ * reduction counts before the Formidable cap (CRB p. 215), as a click on the Difficulty line does.
+ */
+export function removedDifficultyDice(modifications: readonly { mods: readonly string[]; count: number }[]) {
+	return modifications.reduce((sum, { mods, count }) => sum + count * mods.filter((glyph) => glyph === REMOVED_DIFFICULTY_DIE).length, 0);
+}
+
+/**
+ * The roller's change lowered by the Difficulty dice their Pool Modifications remove; an Impossible task stays
+ * Impossible.
+ */
+export function reducedChange(change: RollerChange, removedDice: number): RollerChange {
+	return change === 'impossible' ? change : change - removedDice;
+}
+
+/**
+ * A spell's Pool Modifications without the Difficulty dice they remove, which the spell's difficulty already counts, so
+ * that each reduction counts once.
+ */
+export function withoutDifficultyRemovals<M extends { mods: string[] }>(modifications: readonly M[]): M[] {
+	return modifications.map((modification) => ({
+		...modification,
+		mods: modification.mods.filter((glyph) => glyph !== REMOVED_DIFFICULTY_DIE),
+	}));
 }
 
 /**

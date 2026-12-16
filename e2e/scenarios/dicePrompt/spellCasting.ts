@@ -1,7 +1,7 @@
 import type { DicePromptContext } from './shared.ts';
 
 export async function spellCastingPart(ctx: DicePromptContext) {
-	const { e2e, gm, player, opened, noPrompt, click, roll, health } = ctx;
+	const { e2e, gm, player, opened, noPrompt, click, toggle, roll, health } = ctx;
 	await gm.evaluate(async () => {
 		const effect = (id: string, name: string, difficulty: number, startsChecked: boolean) => ({
 			id,
@@ -171,6 +171,52 @@ export async function spellCastingPart(ctx: DicePromptContext) {
 			range: rangeRow(true),
 			withRange: 'Difficulty: Formidable',
 			withoutRange: 'Difficulty: Daunting',
+		},
+	);
+
+	// #1013: Signature Spell modelled as a talent's effect that removes a Difficulty die (RoT p. 89) lowers the Curse before
+	// the Formidable cap, as a click on the Difficulty line does.
+	await e2e.step('#1013 S1 GM gives the Mage Signature Spell, a talent whose effect removes a Difficulty die', () =>
+		gm.evaluate(async () => {
+			await game.actors.getName('E2E Mage').createEmbeddedDocuments('Item', [
+				{
+					name: 'E2E Signature Spell',
+					type: 'talent',
+					effects: [
+						{
+							name: 'E2E Signature Spell',
+							system: { changes: [{ key: 'genesys.pool.check.self.', value: '-D', type: 'genesys.poolModification' }] },
+						},
+					],
+				},
+			]);
+			await window.e2e.settle();
+		}),
+	);
+	await opened(gm, cast('Mage'));
+	const signatureFormidable = await check('Additional Target');
+	await toggle('E2E Signature Spell');
+	const signatureOn = await effects();
+	const signatureRange = await check('Range');
+	await toggle('E2E Signature Spell');
+	const signatureOff = await effects();
+	await gm.evaluate(async () => {
+		await window.dicePromptE2E.closePrompts();
+		await game.actors.getName('E2E Mage').items.getName('E2E Signature Spell').delete();
+	});
+	e2e.expect(
+		'#1013 S1 Signature Spell turned on lowers a Formidable Curse to Daunting and lets Range be checked, back to Formidable with the die it removed counted once; turned off, the Curse stays Formidable',
+		{
+			formidable: signatureFormidable.pool,
+			on: { difficulty: signatureOn.difficulty, pool: signatureOn.pool, range: signatureOn.effects[2] },
+			withRange: { difficulty: signatureRange.difficulty, pool: signatureRange.pool },
+			off: { difficulty: signatureOff.difficulty, pool: signatureOff.pool },
+		},
+		{
+			formidable: 'PPA|DDDDD',
+			on: { difficulty: 'Difficulty: Daunting', pool: 'PPA|DDDD', range: rangeRow(true) },
+			withRange: { difficulty: 'Difficulty: Formidable', pool: 'PPA|DDDDD' },
+			off: { difficulty: 'Difficulty: Formidable', pool: 'PPA|DDDDD' },
 		},
 	);
 

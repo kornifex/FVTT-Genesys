@@ -72,7 +72,16 @@ import {
 import type { StoryPointPool } from '@/data/StoryPoints';
 import DescriptionTooltip from '@/vue/components/DescriptionTooltip.vue';
 import type { ContainedAdditionalEffect } from '@/item/data/Spells';
-import { type EffectCounts, maxEffectCount, type RollerChange, rollerChange, spellCheckLevel } from '@/item/SpellCasting';
+import {
+	type EffectCounts,
+	maxEffectCount,
+	reducedChange,
+	removedDifficultyDice,
+	type RollerChange,
+	rollerChange,
+	spellCheckLevel,
+	withoutDifficultyRemovals,
+} from '@/item/SpellCasting';
 import { attackRangeOf, checkPurposeOf, poolModificationOriginLabel } from '@/dice/PromptCheck';
 
 type AlsoNone<T> = T | undefined;
@@ -136,14 +145,14 @@ const canRoll = computed(() => canRollWithSpends(spends.value, impossible.value)
 const effectCounts = ref<EffectCounts>(context.value.roll.type === RollType.Spell ? { ...context.value.roll.effectCounts } : {});
 const spellEffects = spell?.system.additionalEffects ?? [];
 // How far the roller's clicks on the difficulty dice moved a spell's difficulty from what the spell and its effects
-// give; adding or taking off an effect leaves it alone. It starts at what the received difficulty holds beyond them. A
-// reduction frees room for more effects, so the template reads it.
+// give; adding or taking off an effect leaves it alone. It starts at what the received difficulty holds beyond them,
+// before any Pool Modification is resolved. A reduction frees room for more effects, so the template reads it.
 const spellRollerChange = ref<RollerChange>(
-	spell ? rollerChange(received.difficulty.level, spell.system.difficulty, spellEffects, effectCounts.value) : 0,
+	spell ? rollerChange(received.difficulty.level, spell.system.difficulty, spellEffects, effectCounts.value, 0) : 0,
 );
 const countOf = (effect: ContainedAdditionalEffect) => effectCounts.value[effect.id] ?? 0;
 const maxCount = (effect: ContainedAdditionalEffect) =>
-	spell ? maxEffectCount(spell.system.difficulty, spellEffects, effectCounts.value, spellRollerChange.value, effect) : 0;
+	spell ? maxEffectCount(spell.system.difficulty, spellEffects, effectCounts.value, spellChange.value, effect) : 0;
 // Formidable stops an effect being added: a checkbox that can't be checked, or a count that can't go up.
 const beyondFormidable = (effect: ContainedAdditionalEffect) =>
 	effect.repeatable ? countOf(effect) >= maxCount(effect) : maxCount(effect) === 0;
@@ -189,6 +198,10 @@ type EffectRow = {
 	attack: ReturnType<typeof attackChangeParts>;
 };
 const effects = ref<EffectRow[]>([]);
+// The Difficulty dice that the Pool Modifications turned on remove lower a spell's difficulty before the Formidable cap
+// (CRB p. 215), as the roller's clicks do, and so leave its pool.
+const spellRemovedDice = computed(() => (spell ? removedDifficultyDice(effects.value) : 0));
+const spellChange = computed(() => reducedChange(spellRollerChange.value, spellRemovedDice.value));
 const hasModificationCounts = computed(() => effects.value.some((effect) => effect.choice.kind === 'count'));
 // The − and + of a count show past its sides: once a row of the prompt has one, every row keeps room for them (see the
 // styles).
@@ -273,6 +286,7 @@ function resolve(request: CheckRequest<PromptSkill>) {
 	selectedSkill.value = resolved.skill;
 	selectedCharacteristic.value = resolved.characteristic;
 
+	setSpellLevel();
 	buildDicePool();
 }
 
@@ -375,6 +389,7 @@ function modificationCounts() {
  */
 function setModificationCount(effect: EffectRow, count: number) {
 	effect.count = Math.max(0, Math.min(count, maxModificationCount(effect.choice)));
+	setSpellLevel();
 	buildDicePool();
 }
 
@@ -383,7 +398,15 @@ function modificationCountLabel(effect: EffectRow) {
 }
 
 function buildDicePool() {
-	currentDicePool.value = checkDicePool(check.value!, {
+	// The prompt builds the pool once the check is resolved, as it mounts.
+	const resolved = check.value!;
+	// A spell's difficulty counts the Difficulty dice its Pool Modifications remove, except an Impossible spell's: it rolls
+	// a Formidable task's five dice, from which the Pool Modifications remove theirs.
+	const rolled =
+		spell && spellChange.value !== 'impossible'
+			? { ...resolved, poolModifications: withoutDifficultyRemovals(resolved.poolModifications) }
+			: resolved;
+	currentDicePool.value = checkDicePool(rolled, {
 		difficulty: difficultyGlyphs(difficulty.value),
 		// A Story Point's upgrade applies as the roller's own changes do.
 		manualChanges: [...manualChanges.value, ...spendGlyphs(spends.value)].sort(sortPoolModifications),
@@ -452,25 +475,38 @@ function skillLabel(skill: { name: string; system: { characteristic: Characteris
 function onDifficultyDieClick(die: number) {
 	difficulty.value = withLevel(difficulty.value, clickedLevel(difficulty.value.level, die));
 	if (spell) {
-		spellRollerChange.value = rollerChange(difficulty.value.level, spell.system.difficulty, spellEffects, effectCounts.value);
+		spellRollerChange.value = rollerChange(
+			difficulty.value.level,
+			spell.system.difficulty,
+			spellEffects,
+			effectCounts.value,
+			spellRemovedDice.value,
+		);
 	}
 	buildDicePool();
 }
 
 /**
- * Add one of the spell's Additional Effects as many times as the count given, within what Formidable allows. The
- * difficulty is then the spell's, raised by each effect added (CRB p. 215) and moved by the roller's change.
+ * Add one of the spell's Additional Effects as many times as the count given, within what Formidable allows.
  */
 function setEffectCount(effect: ContainedAdditionalEffect, count: number) {
 	const target = Math.max(0, Math.min(count, maxCount(effect)));
 	effectCounts.value = { ...effectCounts.value, [effect.id]: target };
-	// Only a spell's check has Additional Effects to add.
-	const spellDifficulty = spell!.system.difficulty;
-	difficulty.value = withLevel(
-		difficulty.value,
-		spellCheckLevel(spellDifficulty, spellEffects, effectCounts.value, spellRollerChange.value),
-	);
+	setSpellLevel();
 	buildDicePool();
+}
+
+/**
+ * Set a spell's difficulty to its own, raised by each effect added (CRB p. 215), moved by the roller's change and
+ * lowered by the Difficulty dice their Pool Modifications remove. Any other check's difficulty is left alone.
+ */
+function setSpellLevel() {
+	if (spell) {
+		difficulty.value = withLevel(
+			difficulty.value,
+			spellCheckLevel(spell.system.difficulty, spellEffects, effectCounts.value, spellChange.value),
+		);
+	}
 }
 
 function effectCountLabel(effect: ContainedAdditionalEffect) {
