@@ -542,9 +542,9 @@ Genesys:
       plus bas mènent à sa documentation et à l'endroit où signaler un bug.
     Updates: Corrections et nouveautés
     Fix: CORRECTIF
-    SpellReductionRoom: >-
-      La difficulté d'un sort baissée dans la réserve de dés, comme avec Signature Spell, laisse d'autant plus de place
-      aux effets supplémentaires avant Exceptionnel
+    SpellDifficultyRemoval: >-
+      L'effet d'un talent qui retire un dé de difficulté au test d'un sort, comme Signature Spell, laisse d'autant plus
+      de place aux effets supplémentaires avant Exceptionnel
     ReleaseNotes: Tous les changements de la {version}
     UsefulLinks: Liens utiles
     Documentation: Documentation du projet
