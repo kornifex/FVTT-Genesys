@@ -550,9 +550,9 @@ Genesys:
       to its documentation and to where to report a bug.
     Updates: Bug Fixes & Updates
     Fix: FIX
-    SpellReductionRoom: >-
-      A spell's difficulty lowered in the Dice Prompt, as Signature Spell does, leaves as much more room for Additional
-      Effects before Formidable
+    SpellDifficultyRemoval: >-
+      A talent's effect that removes a Difficulty die from a spell's check, as Signature Spell does, leaves as much more
+      room for Additional Effects before Formidable
     ReleaseNotes: All the changes of {version}
     UsefulLinks: Useful Links
     Documentation: Project Documentation
