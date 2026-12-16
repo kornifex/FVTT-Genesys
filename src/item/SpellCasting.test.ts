@@ -6,11 +6,15 @@ import {
 	castingStrain,
 	initialEffectCounts,
 	maxEffectCount,
+	reducedChange,
+	removedDifficultyDice,
 	rollerChange,
 	spellAttackProfile,
 	spellCast,
 	spellCheckLevel,
+	withoutDifficultyRemovals,
 } from '@/item/SpellCasting';
+import { DIE_GLYPHS, removalGlyph } from '@/dice/GenesysPoolModifications';
 import type { ContainedAdditionalEffect, SpellQuality } from '@/item/data/Spells';
 import { Characteristic } from '@/data/Characteristics';
 import { criticalTriggers } from '@/dice/CriticalInjuryRoll';
@@ -148,7 +152,7 @@ describe('spellCheckLevel', () => {
 	const DAUNTING = 4;
 
 	it('keeps the roller’s change as effects come and go: Easy, Hard by hand, Additional Target, Range, Additional Target off is Daunting', () => {
-		const change = rollerChange(HARD, EASY, EFFECTS, {});
+		const change = rollerChange(HARD, EASY, EFFECTS, {}, 0);
 		expect(change).toBe(2);
 		expect(spellCheckLevel(EASY, EFFECTS, { target: 1 }, change)).toBe(FORMIDABLE);
 		expect(spellCheckLevel(EASY, EFFECTS, { target: 1, range: 1 }, change)).toBe(FORMIDABLE);
@@ -156,19 +160,19 @@ describe('spellCheckLevel', () => {
 	});
 
 	it('gives back the spell’s difficulty and the roller’s change once every effect is taken off, whatever the order', () => {
-		const change = rollerChange(HARD, EASY, EFFECTS, {});
+		const change = rollerChange(HARD, EASY, EFFECTS, {}, 0);
 		expect(spellCheckLevel(EASY, EFFECTS, { target: 0, range: 0 }, change)).toBe(HARD);
 	});
 
 	it('returns to the level it left as Range is raised past Formidable and lowered again', () => {
-		const change = rollerChange(HARD, EASY, EFFECTS, {});
+		const change = rollerChange(HARD, EASY, EFFECTS, {}, 0);
 		const levels = [0, 1, 2, 3, 4, 3, 2, 1, 0].map((range) => spellCheckLevel(EASY, EFFECTS, { range }, change));
 		expect(levels).toEqual([3, 4, 5, 5, 5, 5, 5, 4, 3]);
 	});
 
 	it('keeps a difficulty lowered by hand for an implement’s free effect lowered by as much (CRB pp. 218–219)', () => {
 		// Curse with Enervate, which an implement gives for free: the roller lowers Hard to Average.
-		const change = rollerChange(AVERAGE, AVERAGE, CURSE_EFFECTS, { enervate: 1 });
+		const change = rollerChange(AVERAGE, AVERAGE, CURSE_EFFECTS, { enervate: 1 }, 0);
 		expect(change).toBe(-1);
 		expect(spellCheckLevel(AVERAGE, CURSE_EFFECTS, { enervate: 1, target: 1 }, change)).toBe(DAUNTING);
 		expect(spellCheckLevel(AVERAGE, CURSE_EFFECTS, { enervate: 1, target: 0 }, change)).toBe(AVERAGE);
@@ -180,7 +184,7 @@ describe('spellCheckLevel', () => {
 	});
 
 	it('reads back the reduction from a Formidable set by hand for effects worth more than Formidable', () => {
-		expect(rollerChange(FORMIDABLE, EASY, [RANGE], { range: 5 })).toBe(-1);
+		expect(rollerChange(FORMIDABLE, EASY, [RANGE], { range: 5 }, 0)).toBe(-1);
 	});
 
 	it('never goes below Simple', () => {
@@ -188,10 +192,42 @@ describe('spellCheckLevel', () => {
 	});
 
 	it('keeps an Impossible task Impossible as effects are added and taken off', () => {
-		const change = rollerChange(IMPOSSIBLE, AVERAGE, CURSE_EFFECTS, { target: 1 });
+		const change = rollerChange(IMPOSSIBLE, AVERAGE, CURSE_EFFECTS, { target: 1 }, 0);
 		expect(change).toBe('impossible');
 		expect(spellCheckLevel(AVERAGE, CURSE_EFFECTS, { target: 0 }, change)).toBe(IMPOSSIBLE);
 		expect(spellCheckLevel(AVERAGE, CURSE_EFFECTS, { target: 1, enervate: 1 }, change)).toBe(IMPOSSIBLE);
+	});
+});
+
+describe('a Difficulty die removed by a Pool Modification', () => {
+	// Signature Spell, modelled as a talent's effect that removes a Difficulty die (RoT p. 89).
+	const signatureSpell = (count: number) => ({ mods: [removalGlyph(DIE_GLYPHS.Difficulty)], count });
+	const CURSE = { enervate: 1, target: 1 };
+	const EFFECTS = [...CURSE_EFFECTS, RANGE];
+
+	it('counts each Difficulty die removed by a row turned on, as many times as the row, and nothing else', () => {
+		const removeSetback = { mods: [removalGlyph(DIE_GLYPHS.Setback), DIE_GLYPHS.Difficulty], count: 1 };
+		expect(removedDifficultyDice([signatureSpell(2), signatureSpell(0), removeSetback])).toBe(2);
+	});
+
+	it('frees room for Range on a Formidable Curse, which then rolls Formidable, as a click on the Difficulty line does (CRB p. 215, RoT p. 89)', () => {
+		const change = reducedChange(0, removedDifficultyDice([signatureSpell(1)]));
+		expect(maxEffectCount(AVERAGE, EFFECTS, CURSE, change, RANGE)).toBe(1);
+		expect(spellCheckLevel(AVERAGE, EFFECTS, { ...CURSE, range: 1 }, change)).toBe(FORMIDABLE);
+		expect(spellCheckLevel(AVERAGE, EFFECTS, CURSE, change)).toBe(4);
+	});
+
+	it('leaves an Impossible task Impossible', () => {
+		expect(reducedChange('impossible', 1)).toBe('impossible');
+	});
+
+	it('is not part of the change the roller set by hand on the Difficulty line', () => {
+		expect(rollerChange(4, AVERAGE, CURSE_EFFECTS, CURSE, 1)).toBe(0);
+	});
+
+	it('leaves the pool once the spell’s difficulty counts it, with the other modifications of its row', () => {
+		const rows = [{ key: 'signature', mods: [removalGlyph(DIE_GLYPHS.Difficulty), DIE_GLYPHS.Boost] }];
+		expect(withoutDifficultyRemovals(rows)).toEqual([{ key: 'signature', mods: [DIE_GLYPHS.Boost] }]);
 	});
 });
 
