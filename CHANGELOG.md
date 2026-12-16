@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.2](https://github.com/kornifex/FVTT-Genesys/compare/v1.0.1...v1.0.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* drop (ALPHA) from the system's description ([#1012](https://github.com/kornifex/FVTT-Genesys/issues/1012)) ([69c624a](https://github.com/kornifex/FVTT-Genesys/commit/69c624a042f7ec00c4b9fcca57384e65cffb9680))
+* **i18n:** summarize 1.0.2's changes since 1.0.1 in the welcome message ([#1016](https://github.com/kornifex/FVTT-Genesys/issues/1016)) ([3a7e092](https://github.com/kornifex/FVTT-Genesys/commit/3a7e092af860d554d6a6f334c72d06fbd5c48796))
+* **item:** count a spell's "remove Difficulty" Pool Modifications in its Formidable cap ([#1014](https://github.com/kornifex/FVTT-Genesys/issues/1014)) ([76db836](https://github.com/kornifex/FVTT-Genesys/commit/76db8368d11c5ed6e9a7d8d0aa1bee4b38783e89))
+
 ## [1.0.1](https://github.com/kornifex/FVTT-Genesys/compare/v1.0.0...v1.0.1) (2026-12-15)
 
 
